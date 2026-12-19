@@ -1,0 +1,1 @@
+SEO 1.1: static snapshots of publicly published routes, plus live public event lookup. Update/remove snapshots manually until SEO 1.2 automation. Unpublishing a route in Admin does not delete its static HTML or Git history; remove its page, index link and sitemap entry promptly. Only public content belongs here. No media files copied. Existing route IDs are permanent URLs.
