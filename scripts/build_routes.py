@@ -74,7 +74,22 @@ def image_url(base,row):
     if not isinstance(path,str) or not re.fullmatch(r"[A-Za-z0-9_/-]+\.(webp|png|jpg|jpeg)",path,re.I) or any(not p for p in path.split("/")):
         raise ValueError("Invalid cover path")
     return base+"/storage/v1/object/public/route-images/"+urllib.parse.quote(path,safe="/")
-def render(row,base,nav):
+def related_routes(row, rows):
+    """Rank only published routes with genuine shared attributes."""
+    def score(other):
+        region = row.get("region")
+        same_region = bool(region and region == other.get("region"))
+        city = re.split(r"[|｜]", region or "", maxsplit=1)[0].strip()
+        other_city = re.split(r"[|｜]", other.get("region") or "", maxsplit=1)[0].strip()
+        same_city = bool(city and city == other_city)
+        kind = row.get("event_type")
+        same_kind = bool(kind and kind == other.get("event_type"))
+        tags = set(row.get("ecology_tags") or []) & set(other.get("ecology_tags") or [])
+        return (5 * same_region + 2 * same_city + 3 * same_kind + min(len(tags), 4), len(tags))
+    candidates = [other for other in rows if other["id"] != row["id"] and score(other)[0] > 0]
+    return sorted(candidates, key=lambda other: (-score(other)[0], -score(other)[1], other["id"]))[:3]
+
+def render(row,base,nav,rows):
     rid=row["id"]
     url=f"{ORIGIN}/routes/{rid}/"
     kind=TYPES.get(row.get("event_type"),"自然探索")
@@ -94,7 +109,10 @@ def render(row,base,nav):
     details="".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k,v in facts)
     tags="".join(f'<span class="tag">{esc(t)}</span>' for t in row.get("ecology_tags") or [])
     long=f'<p class="desc">{paragraph(row["description"])}</p>' if row.get("description") and row["description"]!=row.get("short_description") else ""
-    return f'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="index, follow"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}">{og}<script type="application/ld+json">{data}</script><script type="application/ld+json">{breadcrumb}</script><link rel="stylesheet" href="/routes/route.css"><script defer src="/routes/sessions.js"></script></head><body data-route-id="{rid}">{nav}<main class="wrap route-page"><p class="muted"><a href="https://www.weiweipaigu.com/">首頁</a> / <a href="/">探索路線</a> / {esc(row["title"])}</p><article id="route-content" class="card">{cover}<div class="body"><p class="muted">{esc(row.get("region"))}｜{esc(kind)}</p><h1>{esc(row["title"])}</h1><p class="desc">{paragraph(row.get("short_description"))}</p><dl class="route-facts">{details}</dl><h2>生態探索重點</h2><div>{tags}</div>{long}<h2>交通與集合資訊</h2><p class="desc">{paragraph(row.get("transport_info") or "請參考活動場次公告。")}</p><p class="muted">{esc(row.get("location"))}</p></div></article><section class="card body route-sessions"><h2>近期活動場次</h2><p id="status" role="status">正在讀取公開活動資訊。</p><div id="sessions"></div><p><a href="https://calendar.weiweipaigu.com/">查看完整活動行事曆 →</a></p><noscript>請開啟 JavaScript 查看即時場次，或直接前往活動行事曆。</noscript></section><footer><a href="/">返回全部路線</a> · <a href="https://about.weiweipaigu.com/">認識瑋瑋老師</a></footer></main></body></html>'''
+    related = related_routes(row, rows)
+    cards = "".join(f'<li><a href="/routes/{other["id"]}/">{esc(other["title"])}</a><br><small>{esc(other.get("region"))}｜{esc(TYPES.get(other.get("event_type"), "自然探索"))}</small></li>' for other in related)
+    recommendations = f'<section class="card body route-sessions"><h2>探索其他相關路線</h2><p>依地區、活動類型及生態主題推薦，是否開課請以行事曆為準。</p><ul>{cards}</ul><p><a href="/">瀏覽全部路線 →</a></p></section>' if cards else ""
+    return f'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="index, follow"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}">{og}<script type="application/ld+json">{data}</script><script type="application/ld+json">{breadcrumb}</script><link rel="stylesheet" href="/routes/route.css"><script defer src="/routes/sessions.js"></script></head><body data-route-id="{rid}">{nav}<main class="wrap route-page"><p class="muted"><a href="https://www.weiweipaigu.com/">首頁</a> / <a href="/">探索路線</a> / {esc(row["title"])}</p><article id="route-content" class="card">{cover}<div class="body"><p class="muted">{esc(row.get("region"))}｜{esc(kind)}</p><h1>{esc(row["title"])}</h1><p class="desc">{paragraph(row.get("short_description"))}</p><dl class="route-facts">{details}</dl><h2>生態探索重點</h2><div>{tags}</div>{long}<h2>交通與集合資訊</h2><p class="desc">{paragraph(row.get("transport_info") or "請參考活動場次公告。")}</p><p class="muted">{esc(row.get("location"))}</p></div></article><section class="card body route-sessions"><h2>近期活動場次</h2><p id="status" role="status">正在讀取公開活動資訊。</p><div id="sessions"></div><p><a href="https://calendar.weiweipaigu.com/">查看完整活動行事曆 →</a></p><p>想了解其他探索方式？<a href="/">瀏覽全部路線</a> 或 <a href="https://about.weiweipaigu.com/#contact">洽詢包團與課程</a>。</p><noscript>請開啟 JavaScript 查看即時場次，或直接前往活動行事曆。</noscript></section>{recommendations}<footer><a href="/">返回全部路線</a> · <a href="https://about.weiweipaigu.com/">認識瑋瑋老師</a></footer></main></body></html>'''
 def build(rows,source,base,out):
     validate(rows)
     nav=re.search(r"<nav\b[\s\S]*?</nav>",source).group(0)
@@ -109,7 +127,7 @@ def build(rows,source,base,out):
         raise ValueError("Missing unique route ID set")
     collection=json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":"台北親子生態步道與自然探索路線","url":ORIGIN+"/","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i,"name":r["title"],"url":f'{ORIGIN}/routes/{r["id"]}/'} for i,r in enumerate(rows,1)]}},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     index=index.replace("</head>",'<script type="application/ld+json">'+collection+'</script></head>',1)
-    pages={str(r["id"]):render(r,base,nav) for r in rows}
+    pages={str(r["id"]):render(r,base,nav,rows) for r in rows}
     sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>{ORIGIN}{p}</loc></url>\n" for p in ["/"]+[f"/routes/{i}/" for i in ids])+"</urlset>\n"
     # Only a dedicated artifact directory; never delete repository sources.
     if out.exists():
