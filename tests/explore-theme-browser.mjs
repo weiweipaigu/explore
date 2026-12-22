@@ -44,6 +44,7 @@ try{
  let oldScript;const base='http://127.0.0.1:'+server.address().port+'/';
  const mockFetch='const actualFetch=window.fetch;window.fetch=function(input,options){const u=new URL(typeof input==="string"?input:input.url,location.href);if(u.hostname==="aexhjnpskprtvpqbxriy.supabase.co"&&u.pathname.startsWith("/rest/v1/")){const rows='+JSON.stringify({routes,events})+';const table=u.pathname.split("/").pop();const r=rows[table];if(!r)throw Error("Unexpected API "+table);const id=(u.searchParams.get(table==="routes"?"id":"route_id")||"").replace("eq.","");return Promise.resolve(new Response(JSON.stringify(id?r.filter(e=>String(table==="routes"?e.id:e.route_id)===id):r),{headers:{"Content-Type":"application/json"}}));}return actualFetch.call(window,input,options);};';
  async function shot(name,mobile){
+  await ev("(async()=>{const imgs=[...document.querySelectorAll('img')];imgs.forEach(img=>img.loading='eager');await Promise.race([Promise.all(imgs.map(img=>img.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,6500))]);})()");
   await ev("window.scrollTo({top:0,behavior:'instant'})");await sleep(150);
   const metrics=await call('Page.getLayoutMetrics'),size=metrics.cssContentSize;
   const s=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width:size.width,height:Math.min(size.height,mobile?1640:1240),scale:1}});
