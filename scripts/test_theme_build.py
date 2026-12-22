@@ -1,0 +1,25 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from build_routes import ROOT, build, config
+
+class ThemeBuildTest(unittest.TestCase):
+    def test_theme_assets_preserved_in_generated_pages(self):
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        rows = json.loads((ROOT / "tests/mock-routes.json").read_text(encoding="utf-8"))
+        base, _ = config(source)
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "generated"
+            build(rows, source, base, out)
+            for asset in ["explore-theme.css", "explore-theme.js"]:
+                self.assertEqual((out / asset).read_bytes(), (ROOT / asset).read_bytes())
+                self.assertIn("/" + asset, (out / "index.html").read_text(encoding="utf-8"))
+            for row in rows:
+                page = (out / "routes" / str(row["id"]) / "index.html").read_text(encoding="utf-8")
+                self.assertIn('/explore-theme.css?v=20', page)
+                self.assertIn('/explore-theme.js?v=20', page)
+                self.assertIn(row["title"],page)
+                self.assertIn('https://explore.weiweipaigu.com/routes/' + str(row["id"]) + '/',page)
+                self.assertIn('/routes/sessions.js',page)
+            self.assertIn('/routes/3/',(out/"sitemap.xml").read_text(encoding="utf-8"))
