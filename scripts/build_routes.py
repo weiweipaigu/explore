@@ -117,14 +117,8 @@ def build(rows,source,base,out):
     validate(rows)
     nav=re.search(r"<nav\b[\s\S]*?</nav>",source).group(0)
     ids=[str(r["id"]) for r in rows]
-    links=" · ".join(f'<a href="/routes/{r["id"]}/">{esc(r["title"])}</a>' for r in rows) or "目前尚未公開活動路線。"
-    directory=f'<section class="discovery" aria-label="路線索引"><h2>獨立路線介紹</h2><p>{links}</p></section>'
-    index,n=re.subn(r'<section class="discovery" aria-label="路線索引">[\s\S]*?</section>',lambda _:directory,source)
-    if n!=1:
-        raise ValueError("Missing unique route directory")
-    index,n=re.subn(r"const staticRouteIds=new Set\(\[[^\]]*\]\);",lambda _:"const staticRouteIds=new Set("+json.dumps(ids,separators=(",",":"))+");",index)
-    if n!=1:
-        raise ValueError("Missing unique route ID set")
+    # The listing is the primary navigation. Keep old SEO URLs generated for existing links.
+    index=source
     collection=json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":"台北親子生態步道與自然探索路線","url":ORIGIN+"/","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i,"name":r["title"],"url":f'{ORIGIN}/routes/{r["id"]}/'} for i,r in enumerate(rows,1)]}},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     index=index.replace("</head>",'<script type="application/ld+json">'+collection+'</script></head>',1)
     pages={str(r["id"]):render(r,base,nav,rows) for r in rows}
