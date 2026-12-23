@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://explore.weiweipaigu.com"
-FIELDS = "id,title,event_type,additional_event_types,route_group_key,region,location,cover_image_path,min_age,max_age,age_note,transport_types,transport_info,duration_minutes,difficulty,suitable_months,ecology_tags,short_description,description"
+FIELDS = "id,title,event_type,additional_event_types,route_group_key,region,location,cover_image_path,min_age,max_age,age_note,transport_types,transport_info,duration_minutes,difficulty,suitable_months,ecology_tags,short_description,description,updated_at"
 TYPES = {"family_day":"日間親子活動","night":"夜間觀察活動","adult":"大人活動","special":"社群特別活動"}
 TRANSPORT = {"mrt":"捷運","bus":"公車","train":"火車","car":"自行開車","walk":"步行","other":"其他"}
 DIFFICULTY = {"low":"低","medium":"中","high":"高"}
@@ -96,6 +96,9 @@ def group_variants(row,rows):
     return [r for r in rows if group_key(r)==group_key(row)]
 def suitable_types(row):
     return list(dict.fromkeys(k for k in [row.get("event_type"),*(row.get("additional_event_types") or [])] if k in TYPES))
+def group_signature(row,rows):
+    variants=sorted(group_variants(row,rows),key=lambda r:r["id"])
+    return json.dumps([[v["id"],v.get("event_type"),sorted(suitable_types(v)),v.get("updated_at") or ""] for v in variants],ensure_ascii=False,separators=(",",":"))
 def render(row,base,nav,rows):
     rid=row["id"]
     url=f"{ORIGIN}/routes/{rid}/"
@@ -146,7 +149,7 @@ def build(rows,source,base,out):
     (out/".nojekyll").touch()
     (out/"index.html").write_text(index,encoding="utf-8")
     (out/"sitemap.xml").write_text(sitemap,encoding="utf-8")
-    (out/"routes"/"published.json").write_text(json.dumps({"ids":ids},separators=(",",":")),encoding="utf-8")
+    (out/"routes"/"published.json").write_text(json.dumps({"ids":ids,"signatures":{str(r["id"]):group_signature(r,rows) for r in rows}},separators=(",",":")),encoding="utf-8")
     for rid,page in pages.items():
         folder=out/"routes"/rid
         folder.mkdir()
