@@ -8,7 +8,9 @@ import {tmpdir} from 'node:os';
 const root=resolve('qa-site'),out=resolve('qa-explore');
 await mkdir(out,{recursive:true});
 const routes=JSON.parse(await readFile('tests/mock-routes.json','utf8'));
-const events=[{id:901,route_id:1,event_date:'2027-03-20',start_time:'10:00',status:'open'},{id:902,route_id:2,event_date:'2027-03-21',start_time:'18:00',status:'closed'}];
+// These newly published rows are intentionally absent from the static manifest.
+for(let i=0;i<10;i++)routes.push({...routes[0],id:100+i,title:'測試｜額外路線 '+i,sort_order:10+i});
+const events=[{id:903,route_id:27,event_date:'2027-03-22',start_time:'18:00',status:'open'},{id:901,route_id:1,event_date:'2027-03-20',start_time:'10:00',status:'open'},{id:902,route_id:2,event_date:'2027-03-21',start_time:'18:00',status:'closed'}];
 const mock='window.supabase={createClient(){const rows='+JSON.stringify({routes,events})+';return {storage:{from(){return {getPublicUrl(p){return {data:{publicUrl:"https://aexhjnpskprtvpqbxriy.supabase.co/storage/v1/object/public/route-images/"+p}}}}}},from(key){if(!Object.hasOwn(rows,key))throw Error("Unexpected table");return {select(){return this},eq(){return this},order(){return this},not(){return this},in(){return this},gte(){return this},then(resolve){resolve({data:rows[key],error:null})}}}}}};';
 const server=createServer(async(req,res)=>{
  const p=new URL(req.url,'http://127.0.0.1').pathname;
@@ -56,29 +58,37 @@ try{
   for(const [label,width,height,mobile] of [['desktop',1280,1000,false],['mobile',390,844,true],['narrow',320,640,true]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
    await call('Page.navigate',{url:base});
-   let ready=false;for(let i=0;i<80;i++){ready=await ev("document.querySelectorAll('#grid article').length===3 && document.documentElement.dataset.forestTheme").catch(()=>false);if(ready)break;await sleep(100);}assert.ok(ready,'mock routes load '+mode+label);
-   const state=await ev(`(()=>{const d=document.documentElement,art=document.querySelector('.hero-forest'),card=document.querySelector('.card'),button=document.querySelector('[data-quick]'),q=document.querySelector('#q');return {theme:d.dataset.forestTheme,day:getComputedStyle(art.querySelector('.day-detail')).display,night:getComputedStyle(art.querySelector('.night-detail')).display,bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(card).backgroundColor,overflow:d.scrollWidth>innerWidth,field:q.getBoundingClientRect().height>=44,button:button.getBoundingClientRect().height>=44,link:document.querySelector('.booking-link').href,directoryHidden:!document.querySelector('.discovery[aria-label="路線索引"]'),detailHidden:!document.querySelector('#route-1 a[href="/routes/1/"]'),summary:document.querySelector('#route-1 details summary')?.textContent}})()`);
+   let ready=false;for(let i=0;i<80;i++){ready=await ev("document.querySelectorAll('#grid article').length===12 && document.documentElement.dataset.forestTheme").catch(()=>false);if(ready)break;await sleep(100);}assert.ok(ready,'mock routes load '+mode+label);
+   const state=await ev(`(()=>{const d=document.documentElement,art=document.querySelector('.hero-forest'),card=document.querySelector('.compact-card'),button=document.querySelector('[data-quick]'),q=document.querySelector('#q');return {theme:d.dataset.forestTheme,day:getComputedStyle(art.querySelector('.day-detail')).display,night:getComputedStyle(art.querySelector('.night-detail')).display,bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(card).backgroundColor,overflow:d.scrollWidth>innerWidth,field:q.getBoundingClientRect().height>=44,button:button.getBoundingClientRect().height>=44,link:document.querySelector('#route-1 .detail-action').getAttribute('href'),columns:getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length,group:document.querySelector('#route-8')?.textContent,duplicate:!!document.querySelector('#route-27'),compact:!document.querySelector('#grid .facts')&&!document.querySelector('#grid details')&&!document.querySelector('#grid .booking-link'),more:!document.querySelector('#showMore').hidden}})()`);
    assert.equal(state.theme,mode);assert.equal(state.day==='none',mode==='night');assert.equal(state.night==='none',mode==='day');assert.equal(state.bg,mode==='day'?'rgb(247, 245, 239)':'rgb(24, 45, 52)');assert.equal(state.card,'rgb(255, 255, 255)');
-   assert.ok(await ev(`(()=>{const card=document.querySelector('#route-1'),facts=card.querySelector('.facts'),note=facts.querySelector('.fact-note'),transport=[...facts.querySelectorAll('.fact-wide')].find(e=>e.textContent.includes('交通方式')),tokens=[...transport.querySelectorAll('.fact-token')];return note.textContent.includes('有部分樓梯段差較高，上下需家長協助')&&getComputedStyle(note).gridColumnStart==='1'&&getComputedStyle(note).gridColumnEnd==='-1'&&tokens.length===4&&tokens.every(t=>getComputedStyle(t).whiteSpace==='nowrap'&&t.scrollWidth<=t.clientWidth+1)&&facts.scrollWidth<=facts.clientWidth+1&&!card.querySelector('[data-share]');})()`),'long age note spans full width and transport wraps only between complete labels');
-   assert.ok(!state.overflow&&state.field&&state.button);assert.equal(state.link,'https://booking.weiweipaigu.com/?event=901');assert.ok(state.directoryHidden&&state.detailHidden);assert.equal(state.summary,'詳細介紹與交通資訊');
+   assert.ok(!state.overflow&&state.field&&state.button&&state.compact&&state.more&&!state.duplicate);assert.equal(state.link,'/routes/1/');assert.equal(state.columns,label==='desktop'?4:label==='mobile'?2:1);assert.match(state.group,/親子/);assert.match(state.group,/夜觀/);assert.match(state.group,/開放報名 1 場/);assert.equal(await ev("document.querySelector('#route-8 .detail-action').getAttribute('href')"),'/routes/27/');
    if(label!=='narrow')await shot(mode+'-'+label,mobile);
    if(label==='desktop'){
     await ev("document.querySelector('[data-quick=night]').click()");
-    assert.ok(await ev("document.querySelectorAll('#grid article').length===1&&document.querySelector('#route-2')&&!document.querySelector('.booking-link')"));
+    assert.ok(await ev("document.querySelectorAll('#grid article').length===2&&document.querySelector('#route-2')&&document.querySelector('#route-27 .detail-action').getAttribute('href')==='/routes/27/'&&!document.querySelector('.booking-link')"));
     await ev("document.querySelector('#reset').click();const q=document.querySelector('#q');q.value='仙跡岩';q.dispatchEvent(new Event('input'));");
     assert.ok(await ev("document.querySelectorAll('#grid article').length===1&&document.querySelector('#route-1')"));
     await ev("document.querySelector('#reset').click()");
-    assert.ok(await ev("document.querySelectorAll('#grid article').length===3"));
+    assert.ok(await ev("document.querySelectorAll('#grid article').length===12"));
     assert.ok(await ev("!document.querySelector('button[data-share]')&&!document.querySelector('#grid').textContent.includes('複製路線連結')"));
+    await ev("document.querySelector('#showMore').click()");
+    assert.ok(await ev("document.querySelectorAll('#grid article').length===14&&document.querySelector('#showMore').hidden&&document.querySelector('#route-109 .detail-action').getAttribute('href')==='/?route=109'"));
+    await call('Page.navigate',{url:base+'?route=109'});
+    let fallbackReady=false;for(let j=0;j<80;j++){fallbackReady=await ev("document.querySelector('#grid.route-detail-mode #route-109 .facts')!==null").catch(()=>false);if(fallbackReady)break;await sleep(100);}
+    assert.ok(fallbackReady,'freshly published route works before static build');
     await call('Page.navigate',{url:base+'?route=1'});
-    let targetReady=false;for(let j=0;j<80;j++){targetReady=await ev("document.querySelector('#route-1.route-target')!==null").catch(()=>false);if(targetReady)break;await sleep(100);}
-    assert.ok(targetReady,'shared route focuses its card');
+    let targetReady=false;for(let j=0;j<80;j++){targetReady=await ev("document.querySelector('#grid.route-detail-mode #route-1 .facts')!==null").catch(()=>false);if(targetReady)break;await sleep(100);}
+    assert.ok(targetReady,'legacy query opens full live detail');
     await call('Page.navigate',{url:base+'routes/1/'});
     let detailReady=false;for(let j=0;j<60;j++){detailReady=await ev("document.querySelector('#sessions a[href=\"https://booking.weiweipaigu.com/?event=901\"]')&&document.documentElement.dataset.forestTheme").catch(()=>false);if(detailReady)break;await sleep(100);}
     assert.ok(detailReady,'generated route detail and session link');
     const detail=await ev("({theme:document.documentElement.dataset.forestTheme,bg:getComputedStyle(document.body).backgroundColor,facts:getComputedStyle(document.querySelector('.route-facts div')).backgroundColor,overflow:document.documentElement.scrollWidth>innerWidth,canonical:document.querySelector('link[rel=canonical]').href})");
     assert.deepEqual(detail,{theme:mode,bg:state.bg,facts:'rgb(246, 247, 242)',overflow:false,canonical:'https://explore.weiweipaigu.com/routes/1/'});
     await shot(mode+'-route-detail',false);
+    await call('Page.navigate',{url:base+'routes/27/'});
+    let groupReady=false;for(let j=0;j<80;j++){groupReady=await ev("document.querySelector('.variant-nav a[href=\"/routes/8/\"]')&&document.querySelector('.variant-nav a[aria-current=page]').getAttribute('href')==='/routes/27/'&&document.querySelector('#sessions a[href=\"https://booking.weiweipaigu.com/?event=903\"]')").catch(()=>false);if(groupReady)break;await sleep(100);}
+    assert.ok(groupReady,'variant route retains its own page and correct session');
+
    }
    console.log(mode,label,'OK');
   }
