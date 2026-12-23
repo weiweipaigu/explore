@@ -19,7 +19,8 @@ class ThemeBuildTest(unittest.TestCase):
             self.assertNotIn('aria-label="路線索引"', listing)
             self.assertNotIn("獨立路線介紹", listing)
             self.assertIn("詳細介紹與交通資訊", listing)
-            self.assertIn("url.searchParams.set('route',b.dataset.share)", listing)
+            self.assertNotIn("複製路線連結", listing)
+            self.assertIn("focusLinkedRoute()", listing)
             for row in rows:
                 page = (out / "routes" / str(row["id"]) / "index.html").read_text(encoding="utf-8")
                 self.assertIn('/explore-theme.css?v=20', page)

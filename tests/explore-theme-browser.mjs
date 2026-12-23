@@ -59,6 +59,7 @@ try{
    let ready=false;for(let i=0;i<80;i++){ready=await ev("document.querySelectorAll('#grid article').length===3 && document.documentElement.dataset.forestTheme").catch(()=>false);if(ready)break;await sleep(100);}assert.ok(ready,'mock routes load '+mode+label);
    const state=await ev(`(()=>{const d=document.documentElement,art=document.querySelector('.hero-forest'),card=document.querySelector('.card'),button=document.querySelector('[data-quick]'),q=document.querySelector('#q');return {theme:d.dataset.forestTheme,day:getComputedStyle(art.querySelector('.day-detail')).display,night:getComputedStyle(art.querySelector('.night-detail')).display,bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(card).backgroundColor,overflow:d.scrollWidth>innerWidth,field:q.getBoundingClientRect().height>=44,button:button.getBoundingClientRect().height>=44,link:document.querySelector('.booking-link').href,directoryHidden:!document.querySelector('.discovery[aria-label="路線索引"]'),detailHidden:!document.querySelector('#route-1 a[href="/routes/1/"]'),summary:document.querySelector('#route-1 details summary')?.textContent}})()`);
    assert.equal(state.theme,mode);assert.equal(state.day==='none',mode==='night');assert.equal(state.night==='none',mode==='day');assert.equal(state.bg,mode==='day'?'rgb(247, 245, 239)':'rgb(24, 45, 52)');assert.equal(state.card,'rgb(255, 255, 255)');
+   assert.ok(await ev(`(()=>{const card=document.querySelector('#route-1'),facts=card.querySelector('.facts'),note=facts.querySelector('.fact-note'),transport=[...facts.querySelectorAll('.fact-wide')].find(e=>e.textContent.includes('交通方式')),tokens=[...transport.querySelectorAll('.fact-token')];return note.textContent.includes('有部分樓梯段差較高，上下需家長協助')&&getComputedStyle(note).gridColumnStart==='1'&&getComputedStyle(note).gridColumnEnd==='-1'&&tokens.length===4&&tokens.every(t=>getComputedStyle(t).whiteSpace==='nowrap'&&t.scrollWidth<=t.clientWidth+1)&&facts.scrollWidth<=facts.clientWidth+1&&!card.querySelector('[data-share]');})()`),'long age note spans full width and transport wraps only between complete labels');
    assert.ok(!state.overflow&&state.field&&state.button);assert.equal(state.link,'https://booking.weiweipaigu.com/?event=901');assert.ok(state.directoryHidden&&state.detailHidden);assert.equal(state.summary,'詳細介紹與交通資訊');
    if(label!=='narrow')await shot(mode+'-'+label,mobile);
    if(label==='desktop'){
@@ -68,8 +69,7 @@ try{
     assert.ok(await ev("document.querySelectorAll('#grid article').length===1&&document.querySelector('#route-1')"));
     await ev("document.querySelector('#reset').click()");
     assert.ok(await ev("document.querySelectorAll('#grid article').length===3"));
-    await ev("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copiedRoute=value}}});document.querySelector('#route-1 button[data-share]').click()");
-    assert.equal(await ev("window.__copiedRoute"),'https://explore.weiweipaigu.com/?route=1');
+    assert.ok(await ev("!document.querySelector('button[data-share]')&&!document.querySelector('#grid').textContent.includes('複製路線連結')"));
     await call('Page.navigate',{url:base+'?route=1'});
     let targetReady=false;for(let j=0;j<80;j++){targetReady=await ev("document.querySelector('#route-1.route-target')!==null").catch(()=>false);if(targetReady)break;await sleep(100);}
     assert.ok(targetReady,'shared route focuses its card');
