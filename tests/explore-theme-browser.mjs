@@ -9,8 +9,9 @@ const root=resolve('qa-site'),out=resolve('qa-explore');
 await mkdir(out,{recursive:true});
 const routes=JSON.parse(await readFile('tests/mock-routes.json','utf8'));
 // These newly published rows are intentionally absent from the static manifest.
-for(let i=0;i<10;i++)routes.push({...routes[0],id:100+i,title:'測試｜額外路線 '+i,sort_order:10+i});
-const events=[{id:903,route_id:27,event_date:'2027-03-22',start_time:'18:00',status:'open'},{id:901,route_id:1,event_date:'2027-03-20',start_time:'10:00',status:'open'},{id:902,route_id:2,event_date:'2027-03-21',start_time:'18:00',status:'closed'}];
+for(let i=0;i<10;i++)routes.push({...routes[0],id:100+i,title:'測試｜額外路線 '+i,sort_order:10+i,additional_event_types:[],route_group_key:null});
+routes.find(r=>r.id===3).updated_at='2027-03-15T01:00:00Z';
+const events=[{id:903,route_id:27,event_date:'2027-03-22',start_time:'18:00',status:'open',event_type:'night'},{id:901,route_id:1,event_date:'2027-03-20',start_time:'10:00',status:'open',event_type:'family_day'},{id:904,route_id:1,event_date:'2027-03-23',start_time:'10:00',status:'open',event_type:'adult'},{id:902,route_id:2,event_date:'2027-03-21',start_time:'18:00',status:'closed',event_type:'night'}];
 const mock='window.supabase={createClient(){const rows='+JSON.stringify({routes,events})+';return {storage:{from(){return {getPublicUrl(p){return {data:{publicUrl:"https://aexhjnpskprtvpqbxriy.supabase.co/storage/v1/object/public/route-images/"+p}}}}}},from(key){if(!Object.hasOwn(rows,key))throw Error("Unexpected table");return {select(){return this},eq(){return this},order(){return this},not(){return this},in(){return this},gte(){return this},then(resolve){resolve({data:rows[key],error:null})}}}}}};';
 const server=createServer(async(req,res)=>{
  const p=new URL(req.url,'http://127.0.0.1').pathname;
@@ -61,9 +62,16 @@ try{
    let ready=false;for(let i=0;i<80;i++){ready=await ev("document.querySelectorAll('#grid article').length===12 && document.documentElement.dataset.forestTheme").catch(()=>false);if(ready)break;await sleep(100);}assert.ok(ready,'mock routes load '+mode+label);
    const state=await ev(`(()=>{const d=document.documentElement,art=document.querySelector('.hero-forest'),card=document.querySelector('.compact-card'),button=document.querySelector('[data-quick]'),q=document.querySelector('#q');return {theme:d.dataset.forestTheme,day:getComputedStyle(art.querySelector('.day-detail')).display,night:getComputedStyle(art.querySelector('.night-detail')).display,bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(card).backgroundColor,overflow:d.scrollWidth>innerWidth,field:q.getBoundingClientRect().height>=44,button:button.getBoundingClientRect().height>=44,link:document.querySelector('#route-1 .detail-action').getAttribute('href'),columns:getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length,group:document.querySelector('#route-8')?.textContent,duplicate:!!document.querySelector('#route-27'),compact:!document.querySelector('#grid .facts')&&!document.querySelector('#grid details')&&!document.querySelector('#grid .booking-link'),more:!document.querySelector('#showMore').hidden}})()`);
    assert.equal(state.theme,mode);assert.equal(state.day==='none',mode==='night');assert.equal(state.night==='none',mode==='day');assert.equal(state.bg,mode==='day'?'rgb(247, 245, 239)':'rgb(24, 45, 52)');assert.equal(state.card,'rgb(255, 255, 255)');
-   assert.ok(!state.overflow&&state.field&&state.button&&state.compact&&state.more&&!state.duplicate);assert.equal(state.link,'/routes/1/');assert.equal(state.columns,label==='desktop'?4:label==='mobile'?2:1);assert.match(state.group,/親子/);assert.match(state.group,/夜觀/);assert.match(state.group,/開放報名 1 場/);assert.equal(await ev("document.querySelector('#route-8 .detail-action').getAttribute('href')"),'/routes/27/');
+   assert.ok(!state.overflow&&state.field&&state.button&&state.compact&&state.more&&!state.duplicate);assert.equal(state.link,'/routes/1/');assert.equal(await ev("document.querySelector('#route-3 .detail-action').getAttribute('href')"),'/?route=3');assert.equal(state.columns,label==='desktop'?4:label==='mobile'?2:1);assert.match(state.group,/親子/);assert.match(state.group,/夜觀/);assert.match(state.group,/大人/);assert.match(state.group,/開放報名 1 場/);assert.equal(await ev("document.querySelector('#route-8 .detail-action').getAttribute('href')"),'/routes/27/');
    if(label!=='narrow')await shot(mode+'-'+label,mobile);
    if(label==='desktop'){
+    await ev("document.querySelector('[data-quick=adult]').click()");
+    assert.ok(await ev("document.querySelectorAll('#grid article').length===3&&document.querySelector('#route-1 .compact-status').textContent==='開放報名 1 場'&&document.querySelector('#route-8 .compact-status').textContent==='暫無近期場次'"),'adult suitability must not count family or night sessions');
+    await ev("const age=document.querySelector('#age');age.value='35';age.dispatchEvent(new Event('input'))");
+    assert.ok(await ev("document.querySelectorAll('#grid article').length===3"));
+    await ev("document.querySelector('[data-quick=open]').click()");
+    assert.ok(await ev("document.querySelectorAll('#grid article').length===1&&document.querySelector('#route-1')"));
+    await ev("document.querySelector('#reset').click()");
     await ev("document.querySelector('[data-quick=night]').click()");
     assert.ok(await ev("document.querySelectorAll('#grid article').length===2&&document.querySelector('#route-2')&&document.querySelector('#route-27 .detail-action').getAttribute('href')==='/routes/27/'&&!document.querySelector('.booking-link')"));
     await ev("document.querySelector('#reset').click();const q=document.querySelector('#q');q.value='仙跡岩';q.dispatchEvent(new Event('input'));");

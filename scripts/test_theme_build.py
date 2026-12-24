@@ -36,3 +36,5 @@ class ThemeBuildTest(unittest.TestCase):
             self.assertIn('<a class="variant-link" href="/routes/27/" aria-current="page">夜間觀察活動</a>',night)
             self.assertIn('href="/routes/8/"',night)
             self.assertIn('data-route-id="27"',night)
+            self.assertIn("亦適合：</b>大人活動",day)
+            self.assertIn("亦適合：</b>大人活動",night)

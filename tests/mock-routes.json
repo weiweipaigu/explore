@@ -39,7 +39,11 @@
     "short_description": "這是一條僅供版型驗收的測試路線。",
     "description": "僅供日夜畫面驗收，非正式活動。",
     "sort_order": 1,
-    "is_published": true
+    "is_published": true,
+    "additional_event_types": [
+      "adult"
+    ],
+    "route_group_key": null
   },
   {
     "id": 2,
@@ -75,7 +79,9 @@
     ],
     "short_description": "測試夜間路線。",
     "sort_order": 2,
-    "is_published": true
+    "is_published": true,
+    "additional_event_types": [],
+    "route_group_key": null
   },
   {
     "id": 3,
@@ -111,7 +117,9 @@
     ],
     "short_description": "測試大人活動。",
     "sort_order": 3,
-    "is_published": true
+    "is_published": true,
+    "additional_event_types": [],
+    "route_group_key": null
   },
   {
     "id": 8,
@@ -153,7 +161,11 @@
     "short_description": "這是一條僅供版型驗收的測試路線。",
     "description": "僅供日夜畫面驗收，非正式活動。",
     "sort_order": 4,
-    "is_published": true
+    "is_published": true,
+    "additional_event_types": [
+      "adult"
+    ],
+    "route_group_key": "route-8"
   },
   {
     "id": 27,
@@ -189,6 +201,8 @@
     ],
     "short_description": "測試夜觀變體，與日間報名規則不同。",
     "sort_order": 5,
-    "is_published": true
+    "is_published": true,
+    "additional_event_types": [],
+    "route_group_key": "route-8"
   }
 ]
