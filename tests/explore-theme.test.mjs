@@ -17,10 +17,9 @@ test('open page updates on timer and visibility change',()=>{
  const s=setup('2027-03-16T09:59:00Z');assert.equal(s.theme(),'day');s.set('2027-03-16T10:00:00Z');s.tick();assert.equal(s.theme(),'night');s.set('2027-03-16T22:00:00Z');s.visibility();assert.equal(s.theme(),'day');
 });
 test('manual theme preview overrides clock and auto restores it',()=>{const s=setup('2027-03-16T09:59:00Z');s.choose('night');assert.equal(s.theme(),'night');s.tick();assert.equal(s.theme(),'night');s.choose('auto');assert.equal(s.theme(),'day');});
-test('real photography has descriptive alt and metadata remains canonical',()=>{
+test('original day/night illustration is decorative and metadata remains canonical',()=>{
  const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(h,/<img[^>]*wildlife-03.webp[^>]*alt="[^"]+"/);
- assert.match(h,/<img[^>]*night-03.webp[^>]*alt="[^"]+"/);
+ assert.match(h,/<svg class="hero-forest"[^>]*aria-hidden="true"[^>]*focusable="false"/);
  assert.match(h,/assets\/07_Logo\/favicon.png/);
  assert.match(h,/<link rel="canonical" href="https:\/\/explore\.weiweipaigu\.com\/"\s*\/?>/);
  assert.match(h,/id="grid"/);

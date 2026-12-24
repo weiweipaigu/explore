@@ -23,7 +23,7 @@ class ThemeBuildTest(unittest.TestCase):
             self.assertIn("focusLinkedRoute()", listing)
             for row in rows:
                 page = (out / "routes" / str(row["id"]) / "index.html").read_text(encoding="utf-8")
-                self.assertIn('/explore-theme.css?v=30', page)
+                self.assertIn('/explore-theme.css?v=31', page)
                 self.assertIn('/explore-theme.js?v=30', page)
                 self.assertIn(row["title"],page)
                 self.assertIn("assets/07_Logo/favicon.png", page)
