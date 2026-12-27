@@ -146,7 +146,14 @@ header.wrap {padding:26px 0 26px}
 .compact-footer {padding-top:6px;border-color:var(--line)}
 .compact-status,.compact-status.open {color:var(--muted)}
 .compact-status.open {color:var(--accent);font-weight:700}
-.compact-status.open::before {content:"";display:inline-block;width:6px;height:6px;background:var(--amber);border-radius:50%;margin-right:5px;vertical-align:2px}
+/* Keep dates prominent for both bookable and scheduled-but-closed sessions. */
+.compact-status {display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.35}
+.compact-dates {display:flex;flex-wrap:wrap;gap:2px 8px}
+.compact-date {color:var(--text);font-size:1rem;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.compact-status.open .compact-date {color:var(--accent)}
+.compact-state {font-weight:500;font-size:.76rem}
+.compact-status.open .compact-state::before {content:"";display:inline-block;width:6px;height:6px;background:var(--amber);border-radius:50%;margin-right:5px;vertical-align:2px}
+.detail-action {white-space:nowrap}
 .detail-action {color:var(--accent);min-height:44px;text-underline-offset:4px}
 .detail-action:hover {text-decoration:underline}
 .more-wrap {margin:32px 0}
