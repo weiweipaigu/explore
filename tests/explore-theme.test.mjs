@@ -1,22 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
-const script=readFileSync(new URL('../explore-theme.js',import.meta.url),'utf8');
-function setup(initial){
- let time=initial,interval,visibility;
- class FixedDate extends Date {constructor(...args){super(...(args.length?args:[time]));}}
- const handlers={},select={value:'auto',addEventListener(name,fn){handlers[name]=fn;}};const doc={documentElement:{dataset:{}},hidden:false,getElementById(){return select;},addEventListener(name,handler){handlers[name]=handler;if(name==='visibilitychange')visibility=handler;}};
- runInNewContext(script,{Date:FixedDate,Intl,Number,document:doc,setInterval(fn,ms){assert.equal(ms,60000);interval=fn;}});
- handlers.DOMContentLoaded(); return {theme:()=>doc.documentElement.dataset.forestTheme,set(t){time=t;},tick:()=>interval(),visibility:()=>visibility(),choose(value){select.value=value;handlers.change()}};
-}
-test('Taipei day starts at 06:00 and night at 18:00, independent of client timezone',()=>{
- for(const [time,theme] of [['2027-03-15T21:59:59Z','night'],['2027-03-15T22:00:00Z','day'],['2027-03-16T09:59:59Z','day'],['2027-03-16T10:00:00Z','night']])assert.equal(setup(time).theme(),theme);
-});
-test('open page updates on timer and visibility change',()=>{
- const s=setup('2027-03-16T09:59:00Z');assert.equal(s.theme(),'day');s.set('2027-03-16T10:00:00Z');s.tick();assert.equal(s.theme(),'night');s.set('2027-03-16T22:00:00Z');s.visibility();assert.equal(s.theme(),'day');
-});
-test('manual theme preview overrides clock and auto restores it',()=>{const s=setup('2027-03-16T09:59:00Z');s.choose('night');assert.equal(s.theme(),'night');s.tick();assert.equal(s.theme(),'night');s.choose('auto');assert.equal(s.theme(),'day');});
+import {createHash} from 'node:crypto';
 test('original day/night illustration is decorative and metadata remains canonical',()=>{
  const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(h,/<svg class="hero-forest"[^>]*aria-hidden="true"[^>]*focusable="false"/);
@@ -24,4 +9,16 @@ test('original day/night illustration is decorative and metadata remains canonic
  assert.match(h,/<link rel="canonical" href="https:\/\/explore\.weiweipaigu\.com\/"\s*\/?>/);
  assert.match(h,/id="grid"/);
  assert.match(h,/data-quick="night"/);
+});
+
+test('shared shell is opted in without altering the approved hero, route controls or business scripts',()=>{
+ const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(h, /data-ww-theme-page/);
+ assert.match(h, /data-ww-page="explore"/);
+ assert.match(h, /shared\/brand-v1\.css/);
+ assert.match(h, /shared\/brand-v1\.js/);
+ assert.doesNotMatch(h, /<script src="\/explore-theme\.js/);
+ const hash=s=>createHash('sha256').update(s).digest('hex');
+ assert.equal(hash(h.match(/<header class="wrap">[\s\S]*?<\/main>/)[0]),'b3b8476e8257dc12e504709c2dcf21a2ad478c04a3e5bff5b07d7e0ee26a5a79');
+ assert.equal(hash([...h.matchAll(/<script(?: [^>]*?)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).filter(x=>x.trim()).join('\n')),'ca44b833754e9a27210bd04e5997a7492e9428dbec8bbf7c711d8c4f013c5775');
 });

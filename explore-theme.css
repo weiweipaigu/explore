@@ -1,26 +1,23 @@
-/* Mountain × Stream / Explore design prototype.
- * Semantic colour, spacing and control tokens for a future shared UI.
- * This stylesheet is intentionally isolated from the live shared navbar.
- */
+/* Mountain × Stream / Explore-specific layout and illustrations. Shared shell and palette: brand-v1. */
 :root {
-  --forest: #183d36;
-  --stream: #377f83;
-  --mist: #f3f6f5;
-  --night: #142832;
-  --amber: #c4773d;
-  --bg: var(--mist);
-  --card: #fff;
-  --surface: #e8efec;
-  --text: #18332d;
-  --muted: #47625c;
-  --line: #d2ded9;
-  --accent: #17666b;
-  --soft: #e4efeb;
-  --action: #126b70;
-  --action-text: #fff;
-  --page-muted: #47625c;
-  --page-link: #17666b;
-  --focus: #96602d;
+  --forest: var(--ww-forest, #183d36);
+  --stream: var(--ww-stream, #377f83);
+  --mist: var(--ww-mist, #f3f6f5);
+  --night: var(--ww-night, #142832);
+  --amber: var(--ww-amber, #c4773d);
+  --bg: var(--ww-bg, var(--mist));
+  --card: var(--ww-card, #fff);
+  --surface: var(--ww-surface, #e8efec);
+  --text: var(--ww-text, #18332d);
+  --muted: var(--ww-muted, #47625c);
+  --line: var(--ww-line, #d2ded9);
+  --accent: var(--ww-accent, #17666b);
+  --soft: var(--ww-soft, #e4efeb);
+  --action: var(--ww-action, #126b70);
+  --action-text: var(--ww-action-text, #fff);
+  --page-muted: var(--ww-muted, #47625c);
+  --page-link: var(--ww-accent, #17666b);
+  --focus: var(--ww-focus, #96602d);
   --hero-background: #124d40;
   --hero-art-bg: #236b58;
   --hero-text: #ffffff;
@@ -34,24 +31,24 @@
   --forest-leaf: #a2db8d;
   --forest-line: #dde9af;
   --forest-light: #ffd478;
-  --radius: 8px;
-  --space: 8px;
+  --radius: var(--ww-radius, 8px);
+  --space: var(--ww-space, 8px);
   color-scheme: light;
 }
-:root[data-forest-theme="night"] {
-  --bg: var(--night);
-  --card: #1d353e;
-  --surface: #203e45;
-  --text: #e8f2ee;
-  --muted: #b3cbc6;
-  --line: #415b61;
-  --accent: #9de2dc;
-  --soft: #294950;
-  --action: #9de2dc;
-  --action-text: #142832;
-  --page-muted: #b3cbc6;
-  --page-link: #9de2dc;
-  --focus: #f0b477;
+:root[data-ww-theme="night"] {
+  --bg: var(--ww-bg, var(--night));
+  --card: var(--ww-card, #1d353e);
+  --surface: var(--ww-surface, #203e45);
+  --text: var(--ww-text, #e8f2ee);
+  --muted: var(--ww-muted, #b3cbc6);
+  --line: var(--ww-line, #415b61);
+  --accent: var(--ww-accent, #9de2dc);
+  --soft: var(--ww-soft, #294950);
+  --action: var(--ww-action, #9de2dc);
+  --action-text: var(--ww-action-text, #142832);
+  --page-muted: var(--ww-muted, #b3cbc6);
+  --page-link: var(--ww-accent, #9de2dc);
+  --focus: var(--ww-focus, #f0b477);
   --hero-background: #152e49;
   --hero-art-bg: #254762;
   --hero-text: #f6fcff;
@@ -76,17 +73,6 @@ body {
 }
 .wrap {width:min(calc(100% - 64px),1200px)}
 .sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.nav {background:var(--forest);border-bottom:0;color:white;backdrop-filter:none}
-.nav .nav-inner {width:min(calc(100% - 64px),1200px);min-height:78px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:24px;align-items:center;padding:0}
-.nav .brand {display:flex;align-items:center;gap:10px;color:#fff;white-space:nowrap;font-size:clamp(.87rem,1.45vw,1.06rem);letter-spacing:.025em;margin:0;min-width:0}
-.nav .brand img {width:38px;height:38px;object-fit:contain;flex-shrink:0;background:#fff;border-radius:50%;padding:3px}
-.nav .menu {display:flex;align-items:stretch;gap:24px;width:auto;overflow:visible;color:#e2efeb;padding:0;font-size:.88rem}
-.nav .menu a {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:78px;color:inherit;line-height:1.32;white-space:nowrap;border-bottom:3px solid transparent;padding-top:3px}
-.nav .menu small {color:#bed8d1;font-size:.59rem;letter-spacing:.09em;font-weight:500}
-.nav .menu a[aria-current="page"] {color:#fff;border-bottom-color:#78c4c5;font-weight:700}
-.nav .menu a:hover {color:#fff;border-bottom-color:#c5dcd6}
-.theme-control {display:flex;align-items:center}
-.theme-control select {width:auto;background:#244941;color:#f7fffb;border:1px solid #769d94;border-radius:5px;font-size:.8rem;min-height:44px;padding:6px 5px 6px 10px;cursor:pointer}
 header.wrap {padding:26px 0 26px}
 .hero {display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:0;align-items:stretch;background:var(--hero-background);color:var(--hero-text);padding:0;border:0;border-radius:0;overflow:hidden}
 .hero-copy {min-width:0;padding:clamp(24px,3vw,42px);align-self:center}
@@ -102,8 +88,8 @@ header.wrap {padding:26px 0 26px}
 .hero-art {position:relative;min-height:288px;overflow:hidden;background:var(--hero-art-bg);display:flex;justify-content:center;align-items:flex-end}
 .hero-forest {display:block;width:100%;height:auto;max-height:100%;flex-shrink:0}
 .hero-forest .night-detail {display:none}
-:root[data-forest-theme="night"] .hero-forest .day-detail {display:none}
-:root[data-forest-theme="night"] .hero-forest .night-detail {display:inline}
+:root[data-ww-theme="night"] .hero-forest .day-detail {display:none}
+:root[data-ww-theme="night"] .hero-forest .night-detail {display:inline}
 .discovery {background:transparent;border:0;border-radius:0;padding:0}
 .discovery h2 {font-size:1.43rem;font-weight:750;letter-spacing:-.025em;margin:0 0 6px}
 .quick-filters {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 22px;padding:0 0 13px;border-bottom:1px solid var(--line)}
@@ -141,8 +127,8 @@ header.wrap {padding:26px 0 26px}
 .compact-tags .tag {padding:3px 7px;font-size:.73rem}
 .compact-tags .type-night {color:#244b72;background:#e0ebf1}
 .compact-tags .type-adult {color:#74471e;background:#f4e5d7}
-:root[data-forest-theme="night"] .compact-tags .type-night {color:#cee2fe;background:#294862}
-:root[data-forest-theme="night"] .compact-tags .type-adult {color:#ffddb2;background:#614631}
+:root[data-ww-theme="night"] .compact-tags .type-night {color:#cee2fe;background:#294862}
+:root[data-ww-theme="night"] .compact-tags .type-adult {color:#ffddb2;background:#614631}
 .compact-footer {padding-top:6px;border-color:var(--line)}
 .compact-status,.compact-status.open {color:var(--muted)}
 .compact-status.open {color:var(--accent);font-weight:700}
@@ -169,26 +155,13 @@ header.wrap {padding:26px 0 26px}
 footer,footer a,.route-page > p.muted {color:var(--page-muted)}
 footer a:hover,.route-page > p.muted a,.route-page footer a {color:var(--page-link)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid var(--focus);outline-offset:3px}
-.nav a:focus-visible,.nav select:focus-visible {outline-color:#f0b477}
 @media(max-width:960px) {
-  .nav .nav-inner {grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding-top:10px}
-  .nav .brand {grid-column:1;grid-row:1}
-  .nav .theme-control {grid-column:2;grid-row:1}
-  .nav .menu {grid-column:1/-1;grid-row:2;justify-content:space-between;gap:12px;width:100%;margin-top:5px}
-  .nav .menu a {min-height:49px}
   .hero-copy {padding:30px}
   .hero h1 {font-size:clamp(1.9rem,4.5vw,2.8rem)}
 }
 @media(max-width:640px) {
   html {scroll-padding-top:123px}
-  .wrap,.nav .nav-inner {width:calc(100% - 32px)}
-  .nav .nav-inner {gap:0 8px;padding-top:8px}
-  .nav .brand {font-size:.86rem;gap:6px}
-  .nav .brand img {width:30px;height:30px}
-  .nav .menu {gap:4px;justify-content:space-between;font-size:.79rem}
-  .nav .menu a {min-height:48px}
-  .nav .menu small {font-size:.55rem;letter-spacing:.045em}
-  .theme-control select {min-height:44px;padding:5px 3px 5px 6px;font-size:.75rem}
+  .wrap {width:calc(100% - 32px)}
   header.wrap {padding:16px 0 22px}
   .hero {grid-template-columns:1fr}
   .hero-copy {padding:20px 18px}
@@ -207,11 +180,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
   .detail-action {min-height:44px}
   .compact-status {font-size:.72rem}
   .route-page {padding-top:18px}
-}
-@media(max-width:359px) {
-  .nav .brand span {font-size:.78rem;letter-spacing:0}
-  .nav .menu small {font-size:.48rem}
-  .theme-control select {font-size:.69rem}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
