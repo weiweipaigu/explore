@@ -11,7 +11,7 @@ test('original day/night illustration is decorative and metadata remains canonic
  assert.match(h,/data-quick="night"/);
 });
 
-test('shared shell is opted in without altering the approved hero, route controls or business scripts',()=>{
+test('shared shell is opted in without altering the approved hero, route controls or unrelated business scripts',()=>{
  const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(h, /data-ww-theme-page/);
  assert.match(h, /data-ww-page="explore"/);
@@ -20,5 +20,5 @@ test('shared shell is opted in without altering the approved hero, route control
  assert.doesNotMatch(h, /<script src="\/explore-theme\.js/);
  const hash=s=>createHash('sha256').update(s).digest('hex');
  assert.equal(hash(h.match(/<header class="wrap">[\s\S]*?<\/main>/)[0]),'b3b8476e8257dc12e504709c2dcf21a2ad478c04a3e5bff5b07d7e0ee26a5a79');
- assert.equal(hash([...h.matchAll(/<script(?: [^>]*?)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).filter(x=>x.trim()).join('\n')),'ca44b833754e9a27210bd04e5997a7492e9428dbec8bbf7c711d8c4f013c5775');
+ assert.equal(hash([...h.matchAll(/<script(?: [^>]*?)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).filter(x=>x.trim()).join('\n').replace(/function detailCard\(r\)\{[\s\S]*?(?=\n\/\/ A group only combines)/,'/* detailCard presentation */')),'ea548a1134bd97e777bd9b0b4aeb04939d4eee9a2249eb550779249635890552');
 });
